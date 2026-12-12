@@ -28,11 +28,14 @@ terminal.
 ## Install
 
 ```sh
-herdr plugin install quinnjr/herdr-notifications
+herdr plugin install bibek-maharjan/herdr-notifications
 ```
 
-herdr builds the plugin (`cargo build --release`) on install, then wires up
-the `pane.agent_status_changed` event automatically.
+This fork downloads a checksum-verified Linux x86_64 binary built and
+published by GitHub Actions; it does not compile the Rust source on install.
+The plugin then wires up the `pane.agent_status_changed` event automatically.
+Clicking a status notification focuses the originating pane and opts in to
+best-effort raising of the host terminal window on Linux.
 
 ## Usage
 
