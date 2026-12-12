@@ -1202,12 +1202,45 @@ fn linux_hyprland_focus_pid(pid: u32, gui: &LinuxGuiSession) -> bool {
     if env::var("HYPRLAND_INSTANCE_SIGNATURE").is_err() {
         return false;
     }
-    let mut cmd = Command::new("hyprctl");
-    cmd.args(["dispatch", "focuswindow", &format!("pid:{pid}")]);
-    gui.apply_to(&mut cmd);
-    cmd.output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+    #[derive(Deserialize)]
+    struct Window {
+        pid: u32,
+        address: String,
+        mapped: bool,
+    }
+
+    let run = |args: &[&str]| {
+        let mut cmd = Command::new("hyprctl");
+        cmd.args(args);
+        gui.apply_to(&mut cmd);
+        cmd.output().ok().filter(|output| output.status.success())
+    };
+    let Some(windows) = run(&["-j", "clients"])
+        .and_then(|output| serde_json::from_slice::<Vec<Window>>(&output.stdout).ok())
+    else {
+        return false;
+    };
+    let Some(address) = pick_host_window_id(&[pid], linux_parent_pid, |owner| {
+        windows
+            .iter()
+            .find(|window| window.pid == owner && window.mapped)
+            .map(|window| window.address.clone())
+    }) else {
+        return false;
+    };
+    if !address
+        .strip_prefix("0x")
+        .is_some_and(|hex| !hex.is_empty() && hex.bytes().all(|b| b.is_ascii_hexdigit()))
+    {
+        return false;
+    }
+
+    let focus = format!("hl.dsp.focus({{window = \"address:{address}\"}})");
+    let succeeded = |args: &[&str]| {
+        run(args).is_some_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "ok")
+    };
+    succeeded(&["dispatch", &focus])
+        || succeeded(&["dispatch", "focuswindow", &format!("address:{address}")])
 }
 
 #[cfg(target_os = "linux")]

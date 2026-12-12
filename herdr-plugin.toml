@@ -1,6 +1,6 @@
 id = "quinnjr.herdr-notifications"
 name = "herdr-notifications"
-version = "0.2.2"
+version = "0.2.3"
 min_herdr_version = "0.7.0" # 0.7 bare event JSON + 0.8 {event,data} envelope both supported
 description = "Relays Herdr agent-status changes to clickable Linux desktop notifications."
 # This fork downloads a Linux x86_64 binary built by its GitHub Actions release.
