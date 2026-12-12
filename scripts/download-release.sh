@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo="bibek-maharjan/herdr-notifications"
-tag="v0.2.1"
+tag="v0.2.2"
 asset="herdr-notifications-linux-x86_64"
 
 if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then

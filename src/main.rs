@@ -507,6 +507,13 @@ fn send_notification(summary: &str, body: &str, sound: Sound, click_target: Opti
         }
         if wants_click {
             notification.action(CLOSE_ACTION_ID, CLOSE_ACTION_LABEL);
+            #[cfg(target_os = "linux")]
+            if notify_rust::get_server_information()
+                .is_ok_and(|info| info.name.eq_ignore_ascii_case("quickshell"))
+            {
+                // Omarchy invokes the default action when the toast body is clicked.
+                notification.action("default", "Open Herdr pane");
+            }
             // Leave urgency alone: Normal is already the XDG default, and
             // `urgency()` does not exist on the default macOS backend
             // (notify-rust gates it behind the `preview-macos-un` feature).
